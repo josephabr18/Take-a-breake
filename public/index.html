@@ -199,7 +199,7 @@ img { max-width: 100%; }
   </div>
 </section>
 
-<section id="profissionais" class="section" style="background: var(--ciano);">
+<section id="profissionais" class="section" style="background-color: var(--ciano);">
   <div class="section-grid">
     <div>
       <h2>Faça parte da rede</h2>
@@ -468,6 +468,27 @@ img { max-width: 100%; }
         toggleActions: 'play none none reverse'
       }
     });
+  });
+})();
+</script>
+<script>
+(function () {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) return;
+
+  const section = document.getElementById('profissionais');
+  const crossFadeTop = section.querySelector('.cross-fade-top');
+
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom top',
+    scrub: true,
+    onUpdate: function (self) {
+      const t = self.progress;
+      section.style.backgroundColor = PUFCore.interpolateColor('#6FCBDC', '#7D62AA', t);
+      crossFadeTop.style.opacity = 1 - t;
+    }
   });
 })();
 </script>
