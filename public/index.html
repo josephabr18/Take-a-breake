@@ -142,6 +142,10 @@ img { max-width: 100%; }
 .modal[hidden] { display: none; }
 .modal-content { background: var(--off-white); border-radius: 20px; padding: 2rem; max-width: 420px; width: 100%; position: relative; }
 .modal-fechar { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+#modal-body { display: flex; flex-direction: column; }
+#modal-body h3 { margin-bottom: 0.75rem; }
+#modal-body p { margin-bottom: 0.5rem; }
+#modal-body .btn { margin-top: 1rem; align-self: flex-start; }
 
 .footer { background: var(--preto); color: var(--off-white); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; }
 .footer-brand { font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--laranja); font-size: 1.25rem; }
@@ -284,7 +288,7 @@ img { max-width: 100%; }
   <span class="footer-crisis">Em crise? Ligue 188 — CVV (24h, gratuito)</span>
 </footer>
 
-<div id="prof-modal" class="modal" hidden>
+<div id="prof-modal" class="modal" hidden role="dialog" aria-modal="true">
   <div class="modal-content">
     <button id="modal-fechar" class="modal-fechar" aria-label="Fechar">×</button>
     <div id="modal-body"></div>
@@ -536,6 +540,92 @@ img { max-width: 100%; }
       blobs.roxo.style.transform = 'rotate(' + (t * -150) + 'deg)';
     }
   });
+})();
+</script>
+<script>
+(function () {
+  const list = document.getElementById('prof-list');
+  const modal = document.getElementById('prof-modal');
+  const modalBody = document.getElementById('modal-body');
+  const modalFechar = document.getElementById('modal-fechar');
+
+  // Per-color text picks so avatar initials stay readable (roxo/magenta need
+  // off-white text; the rest are light enough for preto).
+  const AVATAR_TEXT_COLORS = {
+    '#F68F51': '#111111',
+    '#3FAE49': '#111111',
+    '#6FCBDC': '#111111',
+    '#EE5081': '#111111',
+    '#F7D95D': '#111111',
+    '#E6463B': '#111111',
+    '#7D62AA': '#F5F5F5',
+    '#992372': '#F5F5F5'
+  };
+
+  function avatarStyle(index) {
+    const bg = PUFCore.pickAvatarColor(index);
+    return 'background:' + bg + '; color:' + AVATAR_TEXT_COLORS[bg];
+  }
+
+  let lastFocused = null;
+
+  function renderCard(p) {
+    const index = PUFCore.PROFESSIONALS.indexOf(p);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'prof-card';
+    btn.innerHTML =
+      '<span class="prof-avatar" style="' + avatarStyle(index) + '">' + PUFCore.getInitials(p.nome) + '</span>' +
+      '<span class="prof-info"><strong>' + p.nome + '</strong>' + p.cidade + ', ' + p.uf + ' · ' + p.genero + '</span>' +
+      '<span class="prof-arrow" aria-hidden="true">→</span>';
+    btn.addEventListener('click', function () { openModal(p); });
+    return btn;
+  }
+
+  function render(lista) {
+    list.innerHTML = '';
+    if (lista.length === 0) {
+      const vazio = document.createElement('p');
+      vazio.textContent = 'Nenhum profissional encontrado com esses filtros.';
+      list.appendChild(vazio);
+      return;
+    }
+    lista.forEach(function (p) { list.appendChild(renderCard(p)); });
+  }
+
+  function openModal(p) {
+    const index = PUFCore.PROFESSIONALS.indexOf(p);
+    lastFocused = document.activeElement;
+    modalBody.innerHTML =
+      '<span class="prof-avatar" style="' + avatarStyle(index) + '; width:72px; height:72px; font-size:1.5rem; margin-bottom:1rem;">' + PUFCore.getInitials(p.nome) + '</span>' +
+      '<h3 id="modal-titulo">' + p.nome + '</h3>' +
+      '<p><strong>Registro:</strong> ' + p.registro + '</p>' +
+      '<p><strong>Especialidade:</strong> ' + p.especialidade + '</p>' +
+      '<p><strong>Cidade:</strong> ' + p.cidade + ', ' + p.uf + '</p>' +
+      '<p><strong>Modalidade:</strong> ' + p.modalidade + '</p>' +
+      '<p><strong>Telefone:</strong> ' + p.telefone + '</p>' +
+      '<p><strong>Email:</strong> ' + p.email + '</p>' +
+      '<button type="button" class="btn btn-outline" id="modal-voltar">Voltar</button>';
+    modal.setAttribute('aria-labelledby', 'modal-titulo');
+    modal.hidden = false;
+    modalFechar.focus();
+    document.getElementById('modal-voltar').addEventListener('click', closeModal);
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    if (lastFocused) lastFocused.focus();
+  }
+
+  modalFechar.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  render(PUFCore.PROFESSIONALS);
+
+  window.PUF_renderDiretorio = render;
 })();
 </script>
 </body>
