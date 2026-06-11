@@ -85,6 +85,7 @@ img { max-width: 100%; }
 
 #hero { position: relative; height: 400vh; background: var(--preto); }
 .hero-sticky { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; }
+#hero-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero-overlay {
   position: absolute; inset: 0;
@@ -169,6 +170,7 @@ img { max-width: 100%; }
 
 <section id="hero">
   <div class="hero-sticky">
+    <video id="hero-video" src="assets/hero-video.mp4" preload="auto" muted playsinline></video>
     <canvas id="hero-canvas"></canvas>
     <div class="hero-overlay hero-line1"><h1>Faça uma pausa</h1></div>
     <div class="hero-overlay hero-line2"><h1>Cuide de sua saúde mental</h1></div>
@@ -289,7 +291,96 @@ img { max-width: 100%; }
 
 <script src="js/core.js"></script>
 <script>
-// App logic added in later tasks
+(function () {
+  const heroVideo = document.getElementById('hero-video');
+  const heroCanvas = document.getElementById('hero-canvas');
+  const ctx = heroCanvas.getContext('2d');
+  const loadingEl = document.getElementById('loading');
+  const loadingBarFill = document.getElementById('loading-bar-fill');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FRAME_WIDTH = 960;
+
+  const frames = [];
+
+  function setCanvasSize() {
+    heroCanvas.width = window.innerWidth;
+    heroCanvas.height = window.innerHeight;
+  }
+
+  function drawFrame(index) {
+    const bitmap = frames[index];
+    if (!bitmap) return;
+    setCanvasSize();
+    const canvasRatio = heroCanvas.width / heroCanvas.height;
+    const bitmapRatio = bitmap.width / bitmap.height;
+    let drawWidth, drawHeight, dx, dy;
+    if (canvasRatio > bitmapRatio) {
+      drawWidth = heroCanvas.width;
+      drawHeight = drawWidth / bitmapRatio;
+      dx = 0;
+      dy = (heroCanvas.height - drawHeight) / 2;
+    } else {
+      drawHeight = heroCanvas.height;
+      drawWidth = drawHeight * bitmapRatio;
+      dx = (heroCanvas.width - drawWidth) / 2;
+      dy = 0;
+    }
+    ctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+    ctx.drawImage(bitmap, dx, dy, drawWidth, drawHeight);
+  }
+
+  function extractFrame(time, targetWidth) {
+    return new Promise(function (resolve) {
+      function capture() {
+        const scale = targetWidth / heroVideo.videoWidth;
+        const w = targetWidth;
+        const h = Math.round(heroVideo.videoHeight * scale);
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        off.getContext('2d').drawImage(heroVideo, 0, 0, w, h);
+        createImageBitmap(off).then(resolve);
+      }
+      if (Math.abs(heroVideo.currentTime - time) < 0.01) {
+        capture();
+        return;
+      }
+      function onSeeked() {
+        heroVideo.removeEventListener('seeked', onSeeked);
+        capture();
+      }
+      heroVideo.addEventListener('seeked', onSeeked);
+      heroVideo.currentTime = time;
+    });
+  }
+
+  async function extractAllFrames() {
+    const totalFrames = prefersReducedMotion ? 1 : PUFCore.computeFrameCount(heroVideo.duration);
+    for (let i = 0; i < totalFrames; i++) {
+      const time = prefersReducedMotion
+        ? Math.max(0, heroVideo.duration - 0.05)
+        : Math.min(i / 12, heroVideo.duration - 0.01);
+      const bitmap = await extractFrame(Math.max(0, time), FRAME_WIDTH);
+      frames.push(bitmap);
+      loadingBarFill.style.width = Math.round(((i + 1) / totalFrames) * 100) + '%';
+    }
+    drawFrame(0);
+    finishLoading();
+    window.PUF_FRAMES = frames;
+    window.dispatchEvent(new CustomEvent('puf:frames-ready', { detail: { totalFrames: frames.length } }));
+  }
+
+  function finishLoading() {
+    loadingEl.style.transition = 'opacity 0.8s ease';
+    loadingEl.style.opacity = '0';
+    setTimeout(function () { loadingEl.style.display = 'none'; }, 800);
+  }
+
+  heroVideo.addEventListener('loadedmetadata', extractAllFrames);
+
+  window.PUF_drawFrame = drawFrame;
+})();
 </script>
 </body>
 </html>
