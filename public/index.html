@@ -708,5 +708,26 @@ img { max-width: 100%; }
   atualizarCidades();
 })();
 </script>
+<script>
+(function () {
+  const estadoSelect = document.getElementById('cadastro-estado');
+  PUFCore.UF_LIST.forEach(function (uf) {
+    const opt = document.createElement('option');
+    opt.value = uf;
+    opt.textContent = uf;
+    estadoSelect.appendChild(opt);
+  });
+
+  const form = document.getElementById('cadastro-form');
+  const sucesso = document.getElementById('cadastro-sucesso');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    form.reset();
+    form.hidden = true;
+    sucesso.hidden = false;
+  });
+})();
+</script>
 </body>
 </html>
