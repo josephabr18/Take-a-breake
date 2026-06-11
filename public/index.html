@@ -628,5 +628,85 @@ img { max-width: 100%; }
   window.PUF_renderDiretorio = render;
 })();
 </script>
+<script>
+(function () {
+  const buscaInput = document.getElementById('busca-input');
+  const filtroToggle = document.getElementById('filtro-toggle');
+  const filtroPainel = document.getElementById('filtro-painel');
+  const ufGrid = document.getElementById('uf-grid');
+  const cidadeSelect = document.getElementById('cidade-select');
+  const generoSelect = document.getElementById('genero-select');
+  const limparBtn = document.getElementById('limpar-filtros');
+
+  const filtros = { text: '', uf: '', cidade: '', genero: '' };
+
+  PUFCore.UF_LIST.forEach(function (uf) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = uf;
+    btn.addEventListener('click', function () {
+      const jaAtivo = btn.classList.contains('active');
+      const ativoAnterior = ufGrid.querySelector('button.active');
+      if (ativoAnterior) ativoAnterior.classList.remove('active');
+      filtros.uf = jaAtivo ? '' : uf;
+      if (!jaAtivo) btn.classList.add('active');
+      filtros.cidade = '';
+      atualizarCidades();
+      aplicarFiltros();
+    });
+    ufGrid.appendChild(btn);
+  });
+
+  function atualizarCidades() {
+    const cidades = PUFCore.getCitiesForState(filtros.uf);
+    cidadeSelect.innerHTML = '<option value="">Todas</option>';
+    cidades.forEach(function (cidade) {
+      const opt = document.createElement('option');
+      opt.value = cidade;
+      opt.textContent = cidade;
+      cidadeSelect.appendChild(opt);
+    });
+    cidadeSelect.value = filtros.cidade;
+  }
+
+  function aplicarFiltros() {
+    window.PUF_renderDiretorio(PUFCore.filterProfessionals(PUFCore.PROFESSIONALS, filtros));
+  }
+
+  filtroToggle.addEventListener('click', function () {
+    filtroPainel.hidden = !filtroPainel.hidden;
+  });
+
+  buscaInput.addEventListener('input', function () {
+    filtros.text = buscaInput.value;
+    aplicarFiltros();
+  });
+
+  cidadeSelect.addEventListener('change', function () {
+    filtros.cidade = cidadeSelect.value;
+    aplicarFiltros();
+  });
+
+  generoSelect.addEventListener('change', function () {
+    filtros.genero = generoSelect.value;
+    aplicarFiltros();
+  });
+
+  limparBtn.addEventListener('click', function () {
+    filtros.text = '';
+    filtros.uf = '';
+    filtros.cidade = '';
+    filtros.genero = '';
+    buscaInput.value = '';
+    generoSelect.value = '';
+    const ativo = ufGrid.querySelector('button.active');
+    if (ativo) ativo.classList.remove('active');
+    atualizarCidades();
+    aplicarFiltros();
+  });
+
+  atualizarCidades();
+})();
+</script>
 </body>
 </html>
