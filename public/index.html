@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegue um fôlego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Poppins:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root {
+  --laranja: #F68F51;
+  --roxo: #7D62AA;
+  --ciano: #6FCBDC;
+  --magenta: #992372;
+  --verde: #3FAE49;
+  --vermelho: #E6463B;
+  --rosa: #EE5081;
+  --amarelo: #F7D95D;
+  --preto: #111111;
+  --off-white: #F5F5F5;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--preto);
+  background: var(--off-white);
+  overflow-x: hidden;
+}
+h1, h2, h3 { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+p { line-height: 1.6; }
+img { max-width: 100%; }
+
+.section { position: relative; padding: 6rem 1.5rem; min-height: 100vh; display: flex; align-items: center; }
+.section-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+.section-grid img { width: 100%; height: auto; display: block; }
+.section h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); margin-bottom: 1rem; }
+.section p { max-width: 480px; margin-bottom: 1.5rem; }
+
+.btn {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.9rem 2rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--laranja); color: var(--preto); }
+.btn-outline { background: transparent; border-color: var(--laranja); color: var(--laranja); }
+
+#loading {
+  position: fixed; inset: 0; background: var(--preto); z-index: 1000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+}
+#loading-title { color: var(--laranja); font-size: 48px; text-align: center; }
+#loading-bar { width: 200px; height: 4px; background: rgba(246,143,81,0.2); border-radius: 999px; overflow: hidden; }
+#loading-bar-fill { width: 0%; height: 100%; background: var(--laranja); }
+#loading-text { font-size: 11px; color: rgba(245,245,245,0.5); }
+
+#scroll-progress { position: fixed; top: 0; right: 0; width: 2px; height: 100vh; background: rgba(246,143,81,0.15); z-index: 100; }
+#scroll-progress-fill { width: 100%; height: 0%; background: rgba(246,143,81,0.8); }
+
+#blobs { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; }
+.blob { position: absolute; width: 220px; height: auto; }
+.blob-azul { top: -40px; left: -40px; }
+.blob-laranja { top: -40px; right: -40px; }
+.blob-verde { bottom: -40px; left: -40px; }
+.blob-roxo { bottom: -40px; right: -40px; }
+
+#hero { position: relative; height: 400vh; background: var(--preto); }
+.hero-sticky { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; }
+#hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; opacity: 0; pointer-events: none; padding: 0 1.5rem; gap: 1.5rem;
+}
+.hero-line1 h1 { color: var(--off-white); font-size: clamp(2.5rem, 9vw, 6rem); }
+.hero-line2 h1 { color: var(--off-white); font-size: clamp(2rem, 7vw, 4.5rem); }
+.hero-final { color: var(--off-white); }
+.hero-final p { max-width: 560px; font-size: 1.1rem; font-family: 'Poppins', sans-serif; }
+.hero-cta-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+.cross-fade { position: relative; }
+.cross-fade img { width: 100%; height: auto; display: block; }
+.cross-fade-bottom { position: relative; z-index: 1; }
+.cross-fade-top { position: absolute; inset: 0; z-index: 2; }
+
+.diretorio-card { background: linear-gradient(160deg, var(--magenta), #7a1c5a); color: var(--off-white); border-radius: 24px; padding: 2.5rem; }
+.diretorio-card h3 { margin-bottom: 1.5rem; }
+.diretorio-search-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+#busca-input { flex: 1 1 240px; padding: 0.8rem 1.2rem; border-radius: 999px; border: none; font-family: 'Poppins', sans-serif; }
+.btn-outline-light { background: transparent; border: 1.5px solid var(--off-white); color: var(--off-white); border-radius: 999px; padding: 0.8rem 1.5rem; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; }
+#filtro-painel { background: rgba(0,0,0,0.15); border-radius: 16px; padding: 1.25rem; margin-bottom: 1.5rem; display: grid; gap: 1rem; }
+.filtro-label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+.uf-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.4rem; }
+.uf-grid button { border: 1px solid var(--off-white); background: transparent; color: var(--off-white); border-radius: 6px; padding: 0.3rem; font-size: 0.75rem; cursor: pointer; font-family: 'Poppins', sans-serif; }
+.uf-grid button.active { background: var(--off-white); color: var(--magenta); }
+#cidade-select, #genero-select { width: 100%; padding: 0.6rem; border-radius: 8px; border: none; font-family: 'Poppins', sans-serif; }
+.prof-list { display: grid; gap: 0.75rem; }
+.prof-card {
+  display: flex; align-items: center; gap: 1rem;
+  background: rgba(255,255,255,0.08); border-radius: 14px; padding: 0.9rem 1.2rem;
+  cursor: pointer; border: none; text-align: left; color: var(--off-white);
+  font-family: 'Poppins', sans-serif; width: 100%;
+}
+.prof-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--preto); flex-shrink: 0;
+}
+.prof-info { flex: 1; }
+.prof-info strong { display: block; font-family: 'Fredoka', sans-serif; }
+.prof-arrow { font-size: 1.25rem; }
+
+#cadastro-form { display: grid; gap: 1rem; margin-top: 2rem; }
+#cadastro-form label { display: flex; flex-direction: column; gap: 0.4rem; font-weight: 600; }
+#cadastro-form input, #cadastro-form select { padding: 0.7rem 1rem; border-radius: 10px; border: none; font-family: 'Poppins', sans-serif; }
+#cadastro-sucesso { margin-top: 1.5rem; background: var(--preto); color: var(--amarelo); padding: 1rem 1.5rem; border-radius: 12px; font-weight: 600; }
+#cadastro-sucesso[hidden] { display: none; }
+
+.modal { position: fixed; inset: 0; background: rgba(17,17,17,0.6); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
+.modal[hidden] { display: none; }
+.modal-content { background: var(--off-white); border-radius: 20px; padding: 2rem; max-width: 420px; width: 100%; position: relative; }
+.modal-fechar { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+.footer { background: var(--preto); color: var(--off-white); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; }
+.footer-brand { font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--laranja); font-size: 1.25rem; }
+.footer-crisis { color: var(--amarelo); font-weight: 600; }
+
+@media (max-width: 860px) {
+  .section-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .section { padding: 4rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <h1 id="loading-title">Pegue um fôlego</h1>
+  <div id="loading-bar"><div id="loading-bar-fill"></div></div>
+  <p id="loading-text">Preparando seu espaço…</p>
+</div>
+
+<div id="scroll-progress"><div id="scroll-progress-fill"></div></div>
+
+<div id="blobs" aria-hidden="true">
+  <img src="assets/grafismo-azul.svg" class="blob blob-azul" alt="">
+  <img src="assets/grafismo-laranja.svg" class="blob blob-laranja" alt="">
+  <img src="assets/grafismo-verde.svg" class="blob blob-verde" alt="">
+  <img src="assets/grafismo-roxo.svg" class="blob blob-roxo" alt="">
+</div>
+
+<section id="hero">
+  <div class="hero-sticky">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-overlay hero-line1"><h1>Faça uma pausa</h1></div>
+    <div class="hero-overlay hero-line2"><h1>Cuide de sua saúde mental</h1></div>
+    <div class="hero-overlay hero-final">
+      <p>Conectamos estudantes a profissionais de saúde mental de um jeito simples, acolhedor e sem julgamento.</p>
+      <div class="hero-cta-row">
+        <a href="#diretorio" class="btn btn-primary" data-scroll-to="#diretorio">Quero conversar</a>
+        <a href="#cadastro" class="btn btn-outline" data-scroll-to="#cadastro">Sou profissional</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alunos" class="section" style="background: var(--ciano);">
+  <div class="section-grid">
+    <div>
+      <h2>Você não está sozinho</h2>
+      <p>Sabemos que dar o primeiro passo pode ser difícil. Por isso criamos um jeito simples e acolhedor de encontrar um profissional de saúde mental para conversar, sem julgamentos.</p>
+      <a href="#diretorio" class="btn btn-primary" data-scroll-to="#diretorio">Encontrar um profissional</a>
+    </div>
+    <div>
+      <img src="assets/ilustracao-ciano.png" alt="Ilustração de duas pessoas conversando em poltronas">
+    </div>
+  </div>
+</section>
+
+<section id="profissionais" class="section" style="background: var(--ciano);">
+  <div class="section-grid">
+    <div>
+      <h2>Faça parte da rede</h2>
+      <p>Estudantes estão procurando apoio. Cadastre-se para ser encontrado, ampliar seu alcance e fazer parte de uma rede de acolhimento à saúde mental.</p>
+      <a href="#cadastro" class="btn btn-primary" data-scroll-to="#cadastro">Cadastre-se gratuitamente</a>
+    </div>
+    <div class="cross-fade">
+      <img src="assets/ilustracao-roxo.png" alt="Ilustração de duas pessoas conversando em poltronas" class="cross-fade-bottom">
+      <img src="assets/ilustracao-ciano.png" alt="" class="cross-fade-top">
+    </div>
+  </div>
+</section>
+
+<section id="diretorio" class="section" style="background: var(--roxo); display: block;">
+  <div style="max-width: 1100px; margin: 0 auto; width: 100%;">
+    <h2 style="color: var(--off-white); text-align:center;">Encontre quem pode te ajudar</h2>
+    <p style="color: var(--off-white); text-align:center; max-width: 600px; margin: 1rem auto 2.5rem;">Fique à vontade para entrar em contato com qualquer profissional desta lista.</p>
+    <div class="diretorio-card">
+      <h3>Procure um profissional da saúde</h3>
+      <div class="diretorio-search-row">
+        <input type="text" id="busca-input" placeholder="Digite a linha de atuação; especialização; cidade; estado…">
+        <button id="filtro-toggle" type="button" class="btn-outline-light">Filtro</button>
+      </div>
+      <div id="filtro-painel" hidden>
+        <div class="filtro-grupo">
+          <span class="filtro-label">Estado</span>
+          <div id="uf-grid" class="uf-grid"></div>
+        </div>
+        <div class="filtro-grupo">
+          <label class="filtro-label" for="cidade-select">Cidade</label>
+          <select id="cidade-select"><option value="">Todas</option></select>
+        </div>
+        <div class="filtro-grupo">
+          <label class="filtro-label" for="genero-select">Gênero</label>
+          <select id="genero-select">
+            <option value="">Todos</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Não-binário">Não-binário</option>
+          </select>
+        </div>
+        <button id="limpar-filtros" type="button" class="btn-outline-light">Limpar</button>
+      </div>
+      <div id="prof-list" class="prof-list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="cadastro" class="section" style="background: var(--laranja); display: block;">
+  <div style="max-width: 640px; margin: 0 auto; width: 100%;">
+    <h2>Cadastre-se como profissional</h2>
+    <p>Leva poucos minutos. Depois disso, alunos poderão te encontrar diretamente pelo diretório.</p>
+    <form id="cadastro-form">
+      <label>Nome<input type="text" name="nome" required></label>
+      <label>Registro profissional (CRP/CRM/etc.)<input type="text" name="registro" required></label>
+      <label>Especialidade<input type="text" name="especialidade" required></label>
+      <label>Cidade<input type="text" name="cidade" required></label>
+      <label>Estado
+        <select name="estado" id="cadastro-estado" required>
+          <option value="">Selecione</option>
+        </select>
+      </label>
+      <label>Modalidade
+        <select name="modalidade" required>
+          <option value="">Selecione</option>
+          <option value="Online">Online</option>
+          <option value="Presencial">Presencial</option>
+          <option value="Online e presencial">Online e presencial</option>
+        </select>
+      </label>
+      <label>Email<input type="email" name="email" required></label>
+      <label>Telefone<input type="tel" name="telefone" required></label>
+      <button type="submit" class="btn btn-primary">Enviar cadastro</button>
+    </form>
+    <div id="cadastro-sucesso" hidden>Cadastro recebido! Em breve nossa equipe entra em contato.</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span class="footer-brand">Pegue um fôlego</span>
+  <span class="footer-copy">© 2026 Pegue um fôlego</span>
+  <span class="footer-crisis">Em crise? Ligue 188 — CVV (24h, gratuito)</span>
+</footer>
+
+<div id="prof-modal" class="modal" hidden>
+  <div class="modal-content">
+    <button id="modal-fechar" class="modal-fechar" aria-label="Fechar">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+// App logic added in later tasks
+</script>
+</body>
+</html>
