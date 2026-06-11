@@ -43,6 +43,8 @@ img { max-width: 100%; }
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+  position: relative;
+  z-index: 2;
 }
 .section-grid img { width: 100%; height: auto; display: block; }
 .section h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); margin-bottom: 1rem; }
@@ -68,7 +70,7 @@ img { max-width: 100%; }
   position: fixed; inset: 0; background: var(--preto); z-index: 1000;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
 }
-#loading-title { color: var(--laranja); font-size: 48px; text-align: center; }
+#loading-title { color: var(--laranja); font-size: clamp(1.75rem, 8vw, 3rem); text-align: center; }
 #loading-bar { width: 200px; height: 4px; background: rgba(246,143,81,0.2); border-radius: 999px; overflow: hidden; }
 #loading-bar-fill { width: 0%; height: 100%; background: var(--laranja); }
 #loading-text { font-size: 11px; color: rgba(245,245,245,0.5); }
@@ -154,6 +156,13 @@ img { max-width: 100%; }
 @media (max-width: 860px) {
   .section-grid { grid-template-columns: 1fr; gap: 2rem; }
   .section { padding: 4rem 1.25rem; }
+  .diretorio-card { padding: 1.5rem; }
+  #filtro-painel { padding: 1rem; }
+  .uf-grid { grid-template-columns: repeat(6, 1fr); }
+  .prof-info { min-width: 0; }
+  .modal-content { padding: 1.5rem; }
+  .footer { justify-content: center; text-align: center; }
+  .blob { width: 130px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -261,7 +270,7 @@ img { max-width: 100%; }
 </section>
 
 <section id="diretorio" class="section" style="background: var(--roxo); display: block;">
-  <div style="max-width: 1100px; margin: 0 auto; width: 100%;">
+  <div style="max-width: 1100px; margin: 0 auto; width: 100%; position: relative; z-index: 2;">
     <h2 style="color: var(--off-white); text-align:center;">Encontre quem pode te ajudar</h2>
     <p style="color: var(--off-white); text-align:center; max-width: 600px; margin: 1rem auto 2.5rem;">Fique à vontade para entrar em contato com qualquer profissional desta lista.</p>
     <div class="diretorio-card">
@@ -296,7 +305,7 @@ img { max-width: 100%; }
 </section>
 
 <section id="cadastro" class="section" style="background: var(--laranja); display: block;">
-  <div style="max-width: 640px; margin: 0 auto; width: 100%;">
+  <div style="max-width: 640px; margin: 0 auto; width: 100%; position: relative; z-index: 2;">
     <h2>Cadastre-se como profissional</h2>
     <p>Leva poucos minutos. Depois disso, alunos poderão te encontrar diretamente pelo diretório.</p>
     <form id="cadastro-form">
