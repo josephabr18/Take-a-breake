@@ -77,6 +77,17 @@
     return 'rgb(' + rgb[0] + ', ' + rgb[1] + ', ' + rgb[2] + ')';
   }
 
+  function overlayOpacity(progress, start, end, opts) {
+    opts = opts || {};
+    const fade = typeof opts.fade === 'number' ? opts.fade : (end - start) * 0.15;
+    if (progress <= start) return 0;
+    if (progress < start + fade) return (progress - start) / fade;
+    if (opts.hold) return 1;
+    if (progress <= end - fade) return 1;
+    if (progress < end) return (end - progress) / fade;
+    return 0;
+  }
+
   return {
     UF_LIST: UF_LIST,
     PROFESSIONALS: PROFESSIONALS,
@@ -87,6 +98,7 @@
     computeFrameCount: computeFrameCount,
     frameIndexForProgress: frameIndexForProgress,
     hexToRgb: hexToRgb,
-    interpolateColor: interpolateColor
+    interpolateColor: interpolateColor,
+    overlayOpacity: overlayOpacity
   };
 });

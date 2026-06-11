@@ -9,7 +9,8 @@ const {
   filterProfessionals,
   computeFrameCount,
   frameIndexForProgress,
-  interpolateColor
+  interpolateColor,
+  overlayOpacity
 } = require('../public/js/core.js');
 
 test('UF_LIST has all 27 unique Brazilian states', () => {
@@ -94,4 +95,25 @@ test('interpolateColor blends from ciano to roxo', () => {
   assert.equal(interpolateColor('#6FCBDC', '#7D62AA', 0), 'rgb(111, 203, 220)');
   assert.equal(interpolateColor('#6FCBDC', '#7D62AA', 1), 'rgb(125, 98, 170)');
   assert.equal(interpolateColor('#6FCBDC', '#7D62AA', 0.5), 'rgb(118, 151, 195)');
+});
+
+test('overlayOpacity is 0 before the start of its range', () => {
+  assert.equal(overlayOpacity(0.05, 0.10, 0.32), 0);
+});
+
+test('overlayOpacity fades in across the first 15% of the range', () => {
+  const fade = (0.32 - 0.10) * 0.15;
+  assert.equal(overlayOpacity(0.10, 0.10, 0.32), 0);
+  assert.ok(Math.abs(overlayOpacity(0.10 + fade / 2, 0.10, 0.32) - 0.5) < 0.001);
+  assert.equal(overlayOpacity(0.10 + fade, 0.10, 0.32), 1);
+});
+
+test('overlayOpacity stays at 1 in the middle and fades out to 0 at the end', () => {
+  assert.equal(overlayOpacity(0.20, 0.10, 0.32), 1);
+  assert.equal(overlayOpacity(0.32, 0.10, 0.32), 0);
+});
+
+test('overlayOpacity with hold stays at 1 after fading in, including at progress 1', () => {
+  assert.equal(overlayOpacity(0.78, 0.78, 1.0, { hold: true }), 0);
+  assert.equal(overlayOpacity(1, 0.78, 1.0, { hold: true }), 1);
 });
