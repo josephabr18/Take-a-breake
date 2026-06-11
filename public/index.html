@@ -76,7 +76,7 @@ img { max-width: 100%; }
 #scroll-progress { position: fixed; top: 0; right: 0; width: 2px; height: 100vh; background: rgba(246,143,81,0.15); z-index: 100; }
 #scroll-progress-fill { width: 100%; height: 0%; background: rgba(246,143,81,0.8); }
 
-#blobs { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; }
+#blobs { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.6s ease; }
 .blob { position: absolute; width: 220px; height: auto; }
 .blob-azul { top: -40px; left: -40px; }
 .blob-laranja { top: -40px; right: -40px; }
@@ -488,6 +488,52 @@ img { max-width: 100%; }
       const t = self.progress;
       section.style.backgroundColor = PUFCore.interpolateColor('#6FCBDC', '#7D62AA', t);
       crossFadeTop.style.opacity = 1 - t;
+    }
+  });
+})();
+</script>
+<script>
+(function () {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const blobsEl = document.getElementById('blobs');
+
+  // Visible from Seção 2 (Alunos) onward, hidden during the hero.
+  ScrollTrigger.create({
+    trigger: '#alunos',
+    start: 'top bottom',
+    onEnter: function () { blobsEl.style.opacity = '1'; },
+    onLeaveBack: function () { blobsEl.style.opacity = '0'; }
+  });
+
+  // Fade out entering Seção 5 (Cadastro), for a clean orange close.
+  ScrollTrigger.create({
+    trigger: '#cadastro',
+    start: 'top center',
+    onEnter: function () { blobsEl.style.opacity = '0'; },
+    onLeaveBack: function () { blobsEl.style.opacity = '1'; }
+  });
+
+  if (prefersReducedMotion) return;
+
+  const blobs = {
+    azul: document.querySelector('.blob-azul'),
+    laranja: document.querySelector('.blob-laranja'),
+    verde: document.querySelector('.blob-verde'),
+    roxo: document.querySelector('.blob-roxo')
+  };
+
+  ScrollTrigger.create({
+    trigger: '#alunos',
+    endTrigger: '#cadastro',
+    start: 'top bottom',
+    end: 'top top',
+    scrub: true,
+    onUpdate: function (self) {
+      const t = self.progress;
+      blobs.azul.style.transform = 'rotate(' + (t * 120) + 'deg)';
+      blobs.laranja.style.transform = 'rotate(' + (t * -90) + 'deg)';
+      blobs.verde.style.transform = 'rotate(' + (t * 200) + 'deg)';
+      blobs.roxo.style.transform = 'rotate(' + (t * -150) + 'deg)';
     }
   });
 })();
