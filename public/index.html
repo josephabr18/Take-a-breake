@@ -12,8 +12,8 @@
 <style>
 :root {
   --laranja: #F68F51;
-  --roxo: #7D62AA;
-  --ciano: #6FCBDC;
+  --roxo: #7D62AB;
+  --ciano: #6FCCDD;
   --magenta: #992372;
   --verde: #3FAE49;
   --vermelho: #E6463B;
@@ -21,6 +21,8 @@
   --amarelo: #F7D95D;
   --preto: #111111;
   --off-white: #F5F5F5;
+  --radius: 14px;
+  --header-height: 72px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -34,7 +36,7 @@ h1, h2, h3 { font-family: 'Fredoka', sans-serif; font-weight: 600; }
 p { line-height: 1.6; }
 img { max-width: 100%; }
 
-.section { position: relative; padding: 6rem 1.5rem; min-height: 100vh; display: flex; align-items: center; }
+.section { position: relative; padding: 6rem 1.5rem; min-height: 100vh; display: flex; align-items: center; scroll-margin-top: 72px; }
 .section-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -55,7 +57,7 @@ img { max-width: 100%; }
   font-weight: 600;
   font-size: 1rem;
   padding: 0.9rem 2rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
   border: 1.5px solid transparent;
   cursor: pointer;
   text-decoration: none;
@@ -66,6 +68,23 @@ img { max-width: 100%; }
 .btn-primary { background: var(--laranja); color: var(--preto); }
 .btn-outline { background: transparent; border-color: var(--laranja); color: var(--laranja); }
 
+.hero-cta-row .btn-primary { background: var(--off-white); color: var(--laranja); }
+.hero-cta-row .btn-outline { background: var(--roxo); border-color: var(--roxo); color: var(--off-white); }
+
+#site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 1.5rem;
+  background: rgba(17,17,17,0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.header-brand { font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--off-white); text-decoration: none; font-size: 1.1rem; }
+.header-nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.header-nav a { color: var(--off-white); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.header-nav a:hover { color: var(--laranja); }
+
 #loading {
   position: fixed; inset: 0; background: var(--preto); z-index: 1000;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
@@ -75,32 +94,25 @@ img { max-width: 100%; }
 #loading-bar-fill { width: 0%; height: 100%; background: var(--laranja); }
 #loading-text { font-size: 11px; color: rgba(245,245,245,0.5); }
 
-#scroll-progress { position: fixed; top: 0; right: 0; width: 2px; height: 100vh; background: rgba(246,143,81,0.15); z-index: 100; }
-#scroll-progress-fill { width: 100%; height: 0%; background: rgba(246,143,81,0.8); }
-
-#blobs { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.6s ease; }
-.blob { position: absolute; width: 220px; height: auto; }
-.blob-azul { top: -40px; left: -40px; }
-.blob-laranja { top: -40px; right: -40px; }
-.blob-verde { bottom: -40px; left: -40px; }
-.blob-roxo { bottom: -40px; right: -40px; }
-
 #hero { position: relative; height: 400vh; background: var(--preto); }
 .hero-sticky { position: relative; width: 100%; height: 100vh; overflow: hidden; }
 #hero-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-#hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#hero-canvas { position: absolute; top: var(--header-height); left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - var(--header-height)); display: block; background: #F79051; }
 .hero-overlay {
-  position: absolute; inset: 0;
+  position: absolute; top: var(--header-height); left: 0; right: 0; bottom: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; opacity: 0; pointer-events: none; padding: 0 1.5rem; gap: 1.5rem;
   will-change: opacity, transform;
 }
 .hero-final.visible { pointer-events: auto; }
+.hero-overlay h1, .hero-overlay p { text-shadow: 0 2px 12px rgba(0,0,0,0.5); }
 .hero-line1 h1 { color: var(--off-white); font-size: clamp(2.5rem, 9vw, 6rem); }
 .hero-line2 h1 { color: var(--off-white); font-size: clamp(2rem, 7vw, 4.5rem); }
 .hero-final { color: var(--off-white); }
 .hero-final p { max-width: 560px; font-size: 1.1rem; font-family: 'Poppins', sans-serif; }
 .hero-cta-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+#profissionais h2, #profissionais p { color: var(--off-white); }
 
 .cross-fade { position: relative; }
 .cross-fade img { width: 100%; height: auto; display: block; }
@@ -110,11 +122,20 @@ img { max-width: 100%; }
 .diretorio-card { background: linear-gradient(160deg, var(--magenta), #7a1c5a); color: var(--off-white); border-radius: 24px; padding: 2.5rem; }
 .diretorio-card h3 { margin-bottom: 1.5rem; }
 .diretorio-search-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
-#busca-input { flex: 1 1 240px; padding: 0.8rem 1.2rem; border-radius: 999px; border: none; font-family: 'Poppins', sans-serif; }
-.btn-outline-light { background: transparent; border: 1.5px solid var(--off-white); color: var(--off-white); border-radius: 999px; padding: 0.8rem 1.5rem; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; }
+#busca-input { flex: 1 1 240px; padding: 0.8rem 1.2rem; border-radius: var(--radius); border: none; font-family: 'Poppins', sans-serif; }
+.btn-outline-light { background: transparent; border: 1.5px solid var(--off-white); color: var(--off-white); border-radius: var(--radius); padding: 0.8rem 1.5rem; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; }
 #filtro-painel { background: rgba(0,0,0,0.15); border-radius: 16px; padding: 1.25rem; margin-bottom: 1.5rem; display: grid; gap: 1rem; }
 .filtro-label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+.filtro-toggle {
+  display: flex; align-items: center; gap: 0.4rem;
+  background: transparent; border: none; color: var(--off-white);
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1rem;
+  padding: 0; margin-bottom: 0.5rem; cursor: pointer;
+}
+.filtro-toggle-icone { font-size: 0.7rem; transition: transform 0.2s ease; }
+.filtro-toggle[aria-expanded="true"] .filtro-toggle-icone { transform: rotate(180deg); }
 .uf-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.4rem; }
+.uf-grid[hidden] { display: none; }
 .uf-grid button { border: 1px solid var(--off-white); background: transparent; color: var(--off-white); border-radius: 6px; padding: 0.3rem; font-size: 0.75rem; cursor: pointer; font-family: 'Poppins', sans-serif; }
 .uf-grid button.active { background: var(--off-white); color: var(--magenta); }
 #cidade-select, #genero-select { width: 100%; padding: 0.6rem; border-radius: 8px; border: none; font-family: 'Poppins', sans-serif; }
@@ -154,6 +175,7 @@ img { max-width: 100%; }
 .footer-crisis { color: var(--amarelo); font-weight: 600; }
 
 @media (max-width: 860px) {
+  :root { --header-height: 60px; }
   .section-grid { grid-template-columns: 1fr; gap: 2rem; }
   .section { padding: 4rem 1.25rem; }
   .diretorio-card { padding: 1.5rem; }
@@ -162,7 +184,10 @@ img { max-width: 100%; }
   .prof-info { min-width: 0; }
   .modal-content { padding: 1.5rem; }
   .footer { justify-content: center; text-align: center; }
-  .blob { width: 130px; }
+  #site-header { padding: 0.75rem 1rem; }
+  .header-brand { font-size: 0.95rem; }
+  .header-nav { gap: 0.75rem; }
+  .header-nav a { font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -217,14 +242,15 @@ img { max-width: 100%; }
   <p id="loading-text">Preparando seu espaço…</p>
 </div>
 
-<div id="scroll-progress"><div id="scroll-progress-fill"></div></div>
-
-<div id="blobs" aria-hidden="true">
-  <img src="assets/grafismo-azul.svg" class="blob blob-azul" alt="">
-  <img src="assets/grafismo-laranja.svg" class="blob blob-laranja" alt="">
-  <img src="assets/grafismo-verde.svg" class="blob blob-verde" alt="">
-  <img src="assets/grafismo-roxo.svg" class="blob blob-roxo" alt="">
-</div>
+<header id="site-header">
+  <a href="#hero" class="header-brand">Pegue um fôlego</a>
+  <nav class="header-nav">
+    <a href="#alunos">Para você</a>
+    <a href="#profissionais">Profissionais</a>
+    <a href="#diretorio">Diretório</a>
+    <a href="#cadastro">Cadastro</a>
+  </nav>
+</header>
 
 <section id="hero">
   <div class="hero-sticky">
@@ -246,7 +272,7 @@ img { max-width: 100%; }
   <div class="section-grid">
     <div>
       <h2>Você não está sozinho</h2>
-      <p>Sabemos que dar o primeiro passo pode ser difícil. Por isso criamos um jeito simples e acolhedor de encontrar um profissional de saúde mental para conversar, sem julgamentos.</p>
+      <p>Sabemos que dar o primeiro passo pode ser difícil. Por isso criamos um jeito simples e acolhedor de encontrar um profissional de saúde mental para conversar, sem julgamentos e no seu próprio tempo.</p>
       <a href="#diretorio" class="btn btn-primary" data-scroll-to="#diretorio">Encontrar um profissional</a>
     </div>
     <div>
@@ -272,7 +298,7 @@ img { max-width: 100%; }
 <section id="diretorio" class="section" style="background: var(--roxo); display: block;">
   <div style="max-width: 1100px; margin: 0 auto; width: 100%; position: relative; z-index: 2;">
     <h2 style="color: var(--off-white); text-align:center;">Encontre quem pode te ajudar</h2>
-    <p style="color: var(--off-white); text-align:center; max-width: 600px; margin: 1rem auto 2.5rem;">Fique à vontade para entrar em contato com qualquer profissional desta lista.</p>
+    <p style="color: var(--off-white); text-align:center; max-width: 600px; margin: 1rem auto 2.5rem;">Fique à vontade para entrar em contato com qualquer profissional desta lista e dar o primeiro passo.</p>
     <div class="diretorio-card">
       <h3>Procure um profissional da saúde</h3>
       <div class="diretorio-search-row">
@@ -281,8 +307,10 @@ img { max-width: 100%; }
       </div>
       <div id="filtro-painel" hidden>
         <div class="filtro-grupo">
-          <span class="filtro-label">Estado</span>
-          <div id="uf-grid" class="uf-grid"></div>
+          <button type="button" id="uf-toggle" class="filtro-toggle" aria-expanded="false">
+            Estado <span class="filtro-toggle-icone" aria-hidden="true">▾</span>
+          </button>
+          <div id="uf-grid" class="uf-grid" hidden></div>
         </div>
         <div class="filtro-grupo">
           <label class="filtro-label" for="cidade-select">Cidade</label>
@@ -297,7 +325,7 @@ img { max-width: 100%; }
             <option value="Não-binário">Não-binário</option>
           </select>
         </div>
-        <button id="limpar-filtros" type="button" class="btn-outline-light">Limpar</button>
+        <button id="limpar-filtros" type="button" class="btn-outline-light">Limpar filtros</button>
       </div>
       <div id="prof-list" class="prof-list"></div>
     </div>
@@ -353,11 +381,12 @@ img { max-width: 100%; }
   const heroVideo = document.getElementById('hero-video');
   const heroCanvas = document.getElementById('hero-canvas');
   const ctx = heroCanvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
   const loadingEl = document.getElementById('loading');
   const loadingBarFill = document.getElementById('loading-bar-fill');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FRAME_WIDTH = 960;
+  const FRAME_WIDTH = 1280;
 
   const frames = [];
 
@@ -375,15 +404,15 @@ img { max-width: 100%; }
     const bitmapRatio = bitmap.width / bitmap.height;
     let drawWidth, drawHeight, dx, dy;
     if (canvasRatio > bitmapRatio) {
-      drawWidth = heroCanvas.width;
-      drawHeight = drawWidth / bitmapRatio;
-      dx = 0;
-      dy = (heroCanvas.height - drawHeight) / 2;
-    } else {
       drawHeight = heroCanvas.height;
       drawWidth = drawHeight * bitmapRatio;
       dx = (heroCanvas.width - drawWidth) / 2;
       dy = 0;
+    } else {
+      drawWidth = heroCanvas.width;
+      drawHeight = drawWidth / bitmapRatio;
+      dx = 0;
+      dy = (heroCanvas.height - drawHeight) / 2;
     }
     ctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
     ctx.drawImage(bitmap, dx, dy, drawWidth, drawHeight);
@@ -398,7 +427,9 @@ img { max-width: 100%; }
         const off = document.createElement('canvas');
         off.width = w;
         off.height = h;
-        off.getContext('2d').drawImage(heroVideo, 0, 0, w, h);
+        const offCtx = off.getContext('2d');
+        offCtx.imageSmoothingQuality = 'high';
+        offCtx.drawImage(heroVideo, 0, 0, w, h);
         createImageBitmap(off).then(resolve);
       }
       if (Math.abs(heroVideo.currentTime - time) < 0.01) {
@@ -422,9 +453,9 @@ img { max-width: 100%; }
         : Math.min(i / 12, heroVideo.duration - 0.01);
       const bitmap = await extractFrame(Math.max(0, time), FRAME_WIDTH);
       frames.push(bitmap);
+      if (i === 0) drawFrame(0);
       loadingBarFill.style.width = Math.round(((i + 1) / totalFrames) * 100) + '%';
     }
-    drawFrame(0);
     finishLoading();
     window.PUF_FRAMES = frames;
     window.dispatchEvent(new CustomEvent('puf:frames-ready', { detail: { totalFrames: frames.length } }));
@@ -436,7 +467,11 @@ img { max-width: 100%; }
     setTimeout(function () { loadingEl.style.display = 'none'; }, 800);
   }
 
-  heroVideo.addEventListener('loadedmetadata', extractAllFrames);
+  if (heroVideo.readyState >= 2) {
+    extractAllFrames();
+  } else {
+    heroVideo.addEventListener('loadeddata', extractAllFrames, { once: true });
+  }
 
   if (prefersReducedMotion) {
     window.addEventListener('resize', function () { drawFrame(0); });
@@ -493,20 +528,7 @@ img { max-width: 100%; }
     });
   }
 
-  function setupScrollProgressBar() {
-    const fill = document.getElementById('scroll-progress-fill');
-    ScrollTrigger.create({
-      trigger: document.body,
-      start: 'top top',
-      end: 'bottom bottom',
-      onUpdate: function (self) {
-        fill.style.height = (self.progress * 100) + '%';
-      }
-    });
-  }
-
   window.addEventListener('puf:frames-ready', setupHeroScrub);
-  setupScrollProgressBar();
 })();
 </script>
 <script>
@@ -546,11 +568,11 @@ img { max-width: 100%; }
       trigger: section,
       start: 'top 60%',
       onEnter: function () {
-        section.style.backgroundColor = '#7D62AA';
+        section.style.backgroundColor = '#7D62AB';
         crossFadeTop.style.opacity = '0';
       },
       onLeaveBack: function () {
-        section.style.backgroundColor = '#6FCBDC';
+        section.style.backgroundColor = '#6FCCDD';
         crossFadeTop.style.opacity = '1';
       }
     });
@@ -559,59 +581,13 @@ img { max-width: 100%; }
 
   ScrollTrigger.create({
     trigger: section,
-    start: 'top top',
-    end: 'bottom top',
-    scrub: true,
-    onUpdate: function (self) {
-      const t = self.progress;
-      section.style.backgroundColor = PUFCore.interpolateColor('#6FCBDC', '#7D62AA', t);
-      crossFadeTop.style.opacity = 1 - t;
-    }
-  });
-})();
-</script>
-<script>
-(function () {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const blobsEl = document.getElementById('blobs');
-
-  // Visible from Seção 2 (Alunos) onward, hidden during the hero.
-  ScrollTrigger.create({
-    trigger: '#alunos',
-    start: 'top bottom',
-    onEnter: function () { blobsEl.style.opacity = '1'; },
-    onLeaveBack: function () { blobsEl.style.opacity = '0'; }
-  });
-
-  // Fade out entering Seção 5 (Cadastro), for a clean orange close.
-  ScrollTrigger.create({
-    trigger: '#cadastro',
-    start: 'top center',
-    onEnter: function () { blobsEl.style.opacity = '0'; },
-    onLeaveBack: function () { blobsEl.style.opacity = '1'; }
-  });
-
-  if (prefersReducedMotion) return;
-
-  const blobs = {
-    azul: document.querySelector('.blob-azul'),
-    laranja: document.querySelector('.blob-laranja'),
-    verde: document.querySelector('.blob-verde'),
-    roxo: document.querySelector('.blob-roxo')
-  };
-
-  ScrollTrigger.create({
-    trigger: '#alunos',
-    endTrigger: '#cadastro',
     start: 'top bottom',
     end: 'top top',
     scrub: true,
     onUpdate: function (self) {
       const t = self.progress;
-      blobs.azul.style.transform = 'rotate(' + (t * 120) + 'deg)';
-      blobs.laranja.style.transform = 'rotate(' + (t * -90) + 'deg)';
-      blobs.verde.style.transform = 'rotate(' + (t * 200) + 'deg)';
-      blobs.roxo.style.transform = 'rotate(' + (t * -150) + 'deg)';
+      section.style.backgroundColor = PUFCore.interpolateColor('#6FCCDD', '#7D62AB', t);
+      crossFadeTop.style.opacity = 1 - t;
     }
   });
 })();
@@ -708,6 +684,7 @@ img { max-width: 100%; }
   const filtroToggle = document.getElementById('filtro-toggle');
   const filtroPainel = document.getElementById('filtro-painel');
   const ufGrid = document.getElementById('uf-grid');
+  const ufToggle = document.getElementById('uf-toggle');
   const cidadeSelect = document.getElementById('cidade-select');
   const generoSelect = document.getElementById('genero-select');
   const limparBtn = document.getElementById('limpar-filtros');
@@ -749,6 +726,12 @@ img { max-width: 100%; }
 
   filtroToggle.addEventListener('click', function () {
     filtroPainel.hidden = !filtroPainel.hidden;
+  });
+
+  ufToggle.addEventListener('click', function () {
+    const expanded = ufToggle.getAttribute('aria-expanded') === 'true';
+    ufToggle.setAttribute('aria-expanded', String(!expanded));
+    ufGrid.hidden = expanded;
   });
 
   buscaInput.addEventListener('input', function () {

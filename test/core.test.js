@@ -92,9 +92,9 @@ test('frameIndexForProgress maps scroll progress to a frame index', () => {
 });
 
 test('interpolateColor blends from ciano to roxo', () => {
-  assert.equal(interpolateColor('#6FCBDC', '#7D62AA', 0), 'rgb(111, 203, 220)');
-  assert.equal(interpolateColor('#6FCBDC', '#7D62AA', 1), 'rgb(125, 98, 170)');
-  assert.equal(interpolateColor('#6FCBDC', '#7D62AA', 0.5), 'rgb(118, 151, 195)');
+  assert.equal(interpolateColor('#6FCCDD', '#7D62AB', 0), 'rgb(111, 204, 221)');
+  assert.equal(interpolateColor('#6FCCDD', '#7D62AB', 1), 'rgb(125, 98, 171)');
+  assert.equal(interpolateColor('#6FCCDD', '#7D62AB', 0.5), 'rgb(118, 151, 196)');
 });
 
 test('overlayOpacity is 0 before the start of its range', () => {
